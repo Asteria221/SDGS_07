@@ -1,0 +1,4 @@
+# 只有「重新由原始檔建置 dataset.json」時才需要（本機執行 build_data.py）
+pandas
+odfpy
+openpyxl

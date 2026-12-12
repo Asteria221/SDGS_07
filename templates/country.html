@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ c.zh }}｜單一國家詳細 — SDG 7.b.1{% endblock %}
+{% block body %}
+<div id="iso" data-iso="{{ c.iso }}" hidden></div>
+<section class="hero small">
+  <a class="back" href="{{ url_for('index') }}">← 回到總覽比較</a>
+  <h1 id="cTitle">{{ c.zh }}（{{ c.en }}）</h1>
+</section>
+<section class="card controls">
+  <div class="row">
+    <div class="grp"><label>國家</label><select id="cSel"></select></div>
+    <div class="grp"><label>年度</label><select id="yearSel"></select></div>
+    <div class="grp push"><a class="btn" id="btnExport" href="#">匯出此國 Excel</a></div>
+  </div>
+</section>
+<section class="kpis" id="kpis"></section>
+
+<section class="card">
+  <h2>再生能源裝置容量（分技術）<small id="y1"></small></h2>
+  <p class="note">只含再生能源，各技術分開。單位：MW。</p>
+  <div class="pieBox" id="pieReCap"></div>
+</section>
+<section class="card">
+  <h2>全部電源裝置容量占比（含非再生）<small id="y2"></small></h2>
+  <div class="pieBox" id="pieAllCap"></div>
+</section>
+<section class="card">
+  <h2>發電量占比（含非再生）<small id="y3"></small></h2>
+  <div class="pieBox" id="pieGen"></div>
+</section>
+<section class="card">
+  <h2>歷年 W/人（分技術）</h2>
+  <div id="trend"></div><div class="legend" id="trendLegend"></div>
+</section>
+<section class="card">
+  <h2>明細表 <small id="y4"></small></h2>
+  <div class="scroll"><table id="detail" class="tbl"></table></div>
+  <p class="note" id="srcNote"></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='country.js') }}?v={{ asset_v('country.js') }}"></script>{% endblock %}

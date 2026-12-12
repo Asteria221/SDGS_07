@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero">
+  <h1>再生能源裝置容量｜每人瓦特（SDG 7.b.1）</h1>
+  <p>聯合國永續發展目標 7（可負擔的潔淨能源）的指標 7.b.1，衡量每人平均擁有多少瓦特的再生能源發電裝置容量。
+  本系統以同一算式比較 10 個國家：<b>W/人 ＝ 再生能源裝置容量（MW）× 1,000,000 ÷ 人口</b>；再生能源以風力、水力、太陽光電等技術<b>分開</b>呈現，並同步列出非再生能源與占比。</p>
+</section>
+
+<section class="card controls" id="controls">
+  <div class="row">
+    <div class="grp"><label>年度</label><select id="yearSel"></select></div>
+    <div class="grp"><label>選擇方式</label>
+      <div class="seg" id="modeSeg"><button data-m="multi" class="on">複選</button><button data-m="single">單選</button></div>
+    </div>
+    <div class="grp"><label>快速操作</label>
+      <div class="seg"><button id="btnAll">全選</button><button id="btnNone">全不選</button></div>
+    </div>
+    <div class="grp push"><a class="btn" id="btnExport" href="#">匯出所選國家 Excel</a></div>
+  </div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<div id="empty" class="flash warn" hidden>請至少選擇一個國家。</div>
+
+<div id="content">
+<section class="kpis" id="kpis"></section>
+
+<section class="card">
+  <h2>1｜再生能源裝置容量 W/人 排名 <small id="yTag1"></small></h2>
+  <p class="note">每人瓦特＝再生能源各技術裝置容量加總 ÷ 人口。點選國家名稱可進入單一國家詳細頁（圓餅圖）。</p>
+  <div id="rank"></div>
+</section>
+
+<section class="card">
+  <h2>2｜再生能源「分技術」對比 <small id="yTag2"></small></h2>
+  <p class="note">不合併：選擇一種再生能源，比較各國該技術的每人瓦特與歷年變化。</p>
+  <div class="tabs" id="techTabs"></div>
+  <div class="two">
+    <div><h3 id="techBarTitle"></h3><div id="techBar"></div></div>
+    <div><h3 id="techLineTitle"></h3><div id="techLine"></div><div class="legend" id="techLineLegend"></div></div>
+  </div>
+  <p class="note" id="techNote"></p>
+</section>
+
+<section class="card">
+  <h2>3｜各國 × 各再生能源技術 W/人 對照表 <small id="yTag3"></small></h2>
+  <div class="scroll"><table id="matrix" class="tbl"></table></div>
+  <p class="note">「—」＝來源檔未單獨列出該技術（不代表為 0）。顏色越深＝數值越大（同一欄內比較）。</p>
+</section>
+
+<section class="card">
+  <h2>4｜非再生能源與電力結構占比 <small id="yTag4"></small></h2>
+  <p class="note">非再生＝燃煤、燃氣、燃油／其他化石、核能（台灣另有抽蓄水力，依能源署分類不列入再生）。每個能源各用一種顏色，未合併。</p>
+  <div class="two">
+    <div><h3>發電量結構（占總發電量 %）</h3><div id="stackGen"></div></div>
+    <div><h3>裝置容量結構（占總裝置容量 %）</h3><div id="stackCap"></div></div>
+  </div>
+  <div class="legend" id="stackLegend"></div>
+</section>
+
+<section class="card">
+  <h2>5｜完整數據表 <small id="yTag5"></small></h2>
+  <div id="full"></div>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='dashboard.js') }}?v={{ asset_v('dashboard.js') }}"></script>{% endblock %}

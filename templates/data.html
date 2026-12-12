@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Excel 匯出／匯入 — SDG 7.b.1{% endblock %}
+{% block body %}
+<section class="hero small"><h1>Excel 匯出與整合</h1>
+<p>匯出目前資料（含再生能源分項、非再生能源與占比、來源說明），或匯入您自己的 Excel 與原始來源整合。</p></section>
+
+<section class="card">
+  <h2>匯出</h2>
+  <p class="note">依所選範圍匯出 .xlsx，共 4 個工作表：SDG7b1彙整、再生能源分項、非再生能源、資料來源與說明。</p>
+  <div class="row">
+    <div class="grp"><label>年度起</label><select id="y0"></select></div>
+    <div class="grp"><label>年度迄</label><select id="y1"></select></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="row"><div class="seg"><button id="btnAll">全選</button><button id="btnNone">全不選</button></div>
+  <a class="btn big" id="btnExport" href="#">下載 Excel</a></div>
+</section>
+
+<section class="card">
+  <h2>匯入整合</h2>
+  <p class="note">先下載範本，填入有真實來源的數字（裝置容量 MW、人口、發電量 TWh）。同國同年度的資料會以您填的欄位覆蓋，空白欄位不動。
+  錯誤的列會被略過並告訴您是哪一列，不會讓整份檔案失敗。<br>
+  注意：匯入資料存放在伺服器檔案中，Render 免費方案重新部署或重啟後會還原為原始來源檔；長期資料請更新 <code>data/raw</code> 後重跑 <code>build_data.py</code>。</p>
+  <form method="post" action="{{ url_for('import_xlsx') }}" enctype="multipart/form-data" class="row">
+    <a class="btn ghost" href="{{ url_for('template_xlsx') }}">下載匯入範本</a>
+    <input type="file" name="file" accept=".xlsx,.xlsm" required>
+    <button class="btn" type="submit">上傳並整合</button>
+  </form>
+  {% if imported_rows %}<p class="flash ok">目前已有 {{ imported_rows }} 筆（國家×年度）使用匯入資料。</p>
+  <form method="post" action="{{ url_for('reset_import') }}"><button class="btn ghost" type="submit">清除匯入、回到原始來源</button></form>{% endif %}
+</section>
+
+<section class="card">
+  <h2>目前資料來源</h2>
+  <ul class="src" id="srcList"></ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='datapage.js') }}?v={{ asset_v('datapage.js') }}"></script>{% endblock %}
