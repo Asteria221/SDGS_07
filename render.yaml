@@ -2,6 +2,7 @@ services:
   - type: web
     name: sdg-7b1-renewable-dashboard
     runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 120
     envVars:
