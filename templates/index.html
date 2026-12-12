@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDGs 7.b.1 再生能源（人均瓦特）管理系統</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+:root {
+  --bg: #F6F1EA;
+  --surface: #FCF9F4;
+  --surface-2: #EFE7DC;
+  --ink: #2D241E;
+  --muted: #6E5D50;
+  --border: #DFD2C3;
+  --accent: #A96842;
+  --accent-dark: #7E492B;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.6;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.header-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+h1 { margin: 0; font-size: 28px; color: var(--accent-dark); }
+.subtitle { margin: 4px 0 0; font-size: 16px; color: var(--muted); }
+.container { max-width: 1380px; margin: 28px auto; padding: 0 32px 64px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(45, 36, 30, 0.04);
+}
+.card h2 { margin: 0 0 14px; font-size: 22px; color: var(--accent-dark); }
+.controls-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.chip-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 17px;
+  cursor: pointer;
+  user-select: none;
+}
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+button, .btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+button.secondary, .btn.secondary { background: var(--surface-2); color: var(--ink); border-color: var(--border); }
+select { font-size: 17px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--ink); }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 24px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.kpi .label { font-size: 16px; color: var(--muted); }
+.kpi .value { font-size: 32px; font-weight: 700; color: var(--accent-dark); margin-top: 6px; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 24px; }
+.chart-box { position: relative; height: 390px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: var(--surface-2); color: var(--accent-dark); font-weight: 700; }
+.country-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.note { font-size: 16px; color: var(--muted); background: var(--surface-2); padding: 12px 16px; border-radius: 10px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>SDGs 7.b.1 再生能源（人均瓦特）管理系統</h1>
+        <p class="subtitle">10 國真實統計資料｜分項再生能源對比｜非再生能源佔比｜單國獨立詳細頁與 Excel 整合</p>
+      </div>
+      <div class="controls-row" style="margin:0;">
+        <a class="btn" id="exportBtn" href="/api/export/excel">匯出 Excel (.xlsx)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>國家與年份篩選（支援全選、單選、複選）</h2>
+      <div class="controls-row">
+        <button type="button" onclick="selectAll()">全選 10 國</button>
+        <button type="button" class="secondary" onclick="clearAll()">清除全選</button>
+        <button type="button" class="secondary" onclick="selectTaiwan()">僅選台灣</button>
+        <label for="yearSelect">年份：</label>
+        <select id="yearSelect" onchange="renderAll()"></select>
+      </div>
+      <div class="chip-grid" id="countryChips"></div>
+      <div class="note" style="margin-top:14px;">
+        資料來源：IRENA 統計基準、經濟部能源署／台電公開統計（台灣官方容量另附工作表）、世界銀行開放資料（SP.POP.TOTL）與台灣政府開放資料。本系統直接載入已驗證本機 JSON，無外部 API 延遲或錯誤。
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="chart-grid">
+      <div class="card">
+        <h2>SDGs 7.b.1 再生能源人均瓦特（W/人）</h2>
+        <div class="chart-box"><canvas id="wpcChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>再生能源分項裝置容量對比（MW，分開標註不合併）</h2>
+        <div class="chart-box"><canvas id="reSplitChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>非再生能源發電量與佔比（化石燃料＋核能）</h2>
+        <div class="chart-box"><canvas id="nonReChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>各國獨立詳細頁（圓餅圖與單國 Excel 匯出）</h2>
+        <div class="country-links" id="countryLinks"></div>
+        <p class="note" style="margin-top:16px;">點擊任一國家可跳轉至獨立詳細頁，檢視該國發電結構圓餅圖、再生能源分項明細與單國 Excel 下載。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Excel / CSV 檔案整合上傳</h2>
+      <div class="controls-row">
+        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="font-size:17px;" />
+        <button type="button" onclick="uploadExcel()">整合並預覽</button>
+      </div>
+      <div id="uploadResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>各國詳細資料表（含再生能源與非再生能源佔比）</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>國家</th><th>年份</th><th>人均瓦特 (W)</th>
+              <th>風力 (MW)</th><th>水力 (MW)</th><th>太陽光電 (MW)</th><th>生質能 (MW)</th><th>地熱 (MW)</th><th>廢棄物/其他 (MW)</th>
+              <th>再生能源佔比</th><th>非再生能源佔比</th><th>詳細頁</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let ALL_RECORDS = [];
+    let COUNTRIES = [];
+    let selectedIso = new Set();
+    let charts = {};
+
+    async function init() {
+      const res = await fetch('/api/data');
+      const json = await res.json();
+      ALL_RECORDS = json.records;
+      COUNTRIES = json.countries;
+
+      const years = [...new Set(ALL_RECORDS.map(r => r.year))].sort((a,b) => b-a);
+      const sel = document.getElementById('yearSelect');
+      sel.innerHTML = years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+
+      const chipWrap = document.getElementById('countryChips');
+      chipWrap.innerHTML = COUNTRIES.map(c =>
+        `<div class="chip active" data-iso="${c.iso3}" onclick="toggleCountry('${c.iso3}')">${c.zh} (${c.iso3})</div>`
+      ).join('');
+      COUNTRIES.forEach(c => selectedIso.add(c.iso3));
+
+      document.getElementById('countryLinks').innerHTML = COUNTRIES.map(c =>
+        `<a class="btn secondary" href="/country/${c.iso3}">${c.zh} 詳細頁 →</a>`
+      ).join('');
+
+      renderAll();
+    }
+
+    function syncChips() {
+      document.querySelectorAll('.chip').forEach(el => {
+        el.classList.toggle('active', selectedIso.has(el.dataset.iso));
+      });
+      const isoList = [...selectedIso].join(',');
+      const yr = document.getElementById('yearSelect').value;
+      document.getElementById('exportBtn').href = `/api/export/excel?years=${yr}&countries=${encodeURIComponent(isoList)}`;
+    }
+
+    function toggleCountry(iso) {
+      if (selectedIso.has(iso)) selectedIso.delete(iso);
+      else selectedIso.add(iso);
+      renderAll();
+    }
+    function selectAll() { COUNTRIES.forEach(c => selectedIso.add(c.iso3)); renderAll(); }
+    function clearAll() { selectedIso.clear(); renderAll(); }
+    function selectTaiwan() { selectedIso = new Set(['TWN']); renderAll(); }
+
+    function upsertChart(id, cfg) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), cfg);
+    }
+
+    function renderAll() {
+      syncChips();
+      const yr = Number(document.getElementById('yearSelect').value);
+      const rows = ALL_RECORDS.filter(r => r.year === yr && selectedIso.has(r.iso3));
+
+      const avgW = rows.length ? (rows.reduce((s,r)=>s+(r.sdg_7b1_w_pc||0),0)/rows.length).toFixed(1) : '0';
+      const avgRe = rows.length ? (rows.reduce((s,r)=>s+(r.re_gen_share_pct||0),0)/rows.length).toFixed(1) : '0';
+      const avgNonRe = rows.length ? (rows.reduce((s,r)=>s+(r.non_re_gen_share_pct||0),0)/rows.length).toFixed(1) : '0';
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi"><div class="label">已選國家數（${yr}）</div><div class="value">${rows.length} 國</div></div>
+        <div class="kpi"><div class="label">平均再生能源人均瓦特</div><div class="value">${avgW} W</div></div>
+        <div class="kpi"><div class="label">平均再生能源發電佔比</div><div class="value">${avgRe}%</div></div>
+        <div class="kpi"><div class="label">平均非再生能源發電佔比</div><div class="value">${avgNonRe}%</div></div>
+      `;
+
+      const labels = rows.map(r => r.country_zh);
+
+      upsertChart('wpcChart', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: '人均瓦特 (W/人)', data: rows.map(r => r.sdg_7b1_w_pc), backgroundColor: '#A96842' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      upsertChart('reSplitChart', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: '風力 (MW)', data: rows.map(r => r.cap_wind_mw), backgroundColor: '#6E8571' },
+            { label: '水力 (MW)', data: rows.map(r => r.cap_hydro_mw), backgroundColor: '#6D7E8A' },
+            { label: '太陽光電 (MW)', data: rows.map(r => r.cap_solar_mw), backgroundColor: '#C59B57' },
+            { label: '生質能 (MW)', data: rows.map(r => r.cap_bio_mw), backgroundColor: '#8A6B7A' },
+            { label: '地熱 (MW)', data: rows.map(r => r.cap_geo_mw), backgroundColor: '#B86B52' },
+            { label: '廢棄物/其他 (MW)', data: rows.map(r => (r.cap_waste_mw||0)+(r.cap_other_mw||0)), backgroundColor: '#9C8A7A' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      upsertChart('nonReChart', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: '非再生能源佔比 (%)', data: rows.map(r => r.non_re_gen_share_pct), backgroundColor: '#8C6D5F' },
+            { label: '再生能源佔比 (%)', data: rows.map(r => r.re_gen_share_pct), backgroundColor: '#7A967E' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100 } } }
+      });
+
+      document.getElementById('dataTableBody').innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.country_zh}</strong></td>
+          <td>${r.year}</td>
+          <td>${(r.sdg_7b1_w_pc ?? 0).toFixed(2)}</td>
+          <td>${(r.cap_wind_mw ?? 0).toLocaleString()}</td>
+          <td>${(r.cap_hydro_mw ?? 0).toLocaleString()}</td>
+          <td>${(r.cap_solar_mw ?? 0).toLocaleString()}</td>
+          <td>${(r.cap_bio_mw ?? 0).toLocaleString()}</td>
+          <td>${(r.cap_geo_mw ?? 0).toLocaleString()}</td>
+          <td>${(((r.cap_waste_mw||0)+(r.cap_other_mw||0))).toLocaleString()}</td>
+          <td>${r.re_gen_share_pct ?? '-' residual}%</td>
+          <td>${r.non_re_gen_share_pct ?? '-' residual}%</td>
+          <td><a class="btn secondary" style="padding:6px 12px;font-size:15px;" href="/country/${r.iso3}">查看</a></td>
+        </tr>
+      `.replace(/ residual/g, '')).join('');
+    }
+
+    async function uploadExcel() {
+      const inp = document.getElementById('excelFile');
+      if (!inp.files.length) return alert('請先選擇 Excel 或 CSV 檔案');
+      const fd = new FormData();
+      fd.append('file', inp.files[0]);
+      const res = await fetch('/api/import/excel', { method: 'POST', body: fd });
+      const json = await res.json();
+      if (json.error) return alert(json.error);
+      document.getElementById('uploadResult').innerHTML =
+        `<p class="note">已整合檔案：<strong>${json.filename}</strong>（共 ${json.rows} 列，${json.columns.length} 欄）</p>`;
+    }
+
+    init();
+  </script>
+</body>
+</html>
