@@ -47,7 +47,10 @@ def filter_records(years=None, countries=None):
 def index():
     return render_template("index.html")
 
-
+@app.route("/healthz")
+def healthz():
+    return "ok", 200
+    
 @app.route("/country/<iso3>")
 def country_detail(iso3):
     code = iso3.upper()
